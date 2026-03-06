@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMW M5 | The Ultimate Driving Machine</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#x1F697;</text></svg>" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- GSAP + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    /* ============================================================
+       ROOT VARIABLES & RESET
+    ============================================================ */
+    :root {
+      --black: #000000;
+      --dark1: #0a0a0a;
+      --dark2: #111111;
+      --dark3: #1a1a1a;
+      --dark4: #222222;
+      --bmw-blue: #1E88E5;
+      --bmw-blue-dark: #0066B1;
+      --bmw-blue-light: #42a5f5;
+      --electric: #00b4ff;
+      --glow: 0 0 20px rgba(30,136,229,0.6);
+      --glow-strong: 0 0 40px rgba(30,136,229,0.8),0 0 80px rgba(30,136,229,0.4);
+      --glass-bg: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255,255,255,0.65);
+      --text-muted: rgba(255,255,255,0.38);
+      --transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+      --font-h: 'Orbitron', sans-serif;
+      --font-b: 'Poppins', sans-serif;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;overflow-x:hidden}
+    body{font-family:var(--font-b);background:var(--black);color:var(--text-primary);overflow-x:hidden}
+    img{display:block;max-width:100%}
+    a{text-decoration:none;color:inherit}
+    ul{list-style:none}
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-track{background:var(--dark1)}
+    ::-webkit-scrollbar-thumb{background:var(--bmw-blue);border-radius:3px}
+    ::-webkit-scrollbar-thumb:hover{background:var(--electric)}
+
+    /* CURSOR — only for fine-pointer (mouse) devices */
+    @media(pointer:fine){body{cursor:none}}
+    #cur-dot{width:8px;height:8px;background:var(--electric);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s,background .2s;box-shadow:0 0 10px var(--electric)}
+    #cur-ring{width:36px;height:36px;border:1.5px solid rgba(30,136,229,.7);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s}
+    body.ch #cur-dot{width:12px;height:12px;background:var(--bmw-blue)}
+    body.ch #cur-ring{width:50px;height:50px;border-color:var(--bmw-blue)}
+
+    /* SCROLL PROGRESS */
+    #sp{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--bmw-blue-dark),var(--electric));z-index:10000;box-shadow:0 0 10px var(--bmw-blue);transition:width .1s linear}
+
+    /* LOADER */
+    #loader{position:fixed;inset:0;background:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99990;transition:opacity .6s,visibility .6s}
+    #loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+    .ld-logo{font-family:var(--font-h);font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;letter-spacing:.1em;background:linear-gradient(135deg,var(--bmw-blue-dark),var(--electric),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:pt 1.5s ease-in-out infinite}
+    .ld-tag{font-family:var(--font-b);font-size:clamp(.7rem,2vw,.95rem);color:var(--text-muted);letter-spacing:.35em;text-transform:uppercase;margin-top:.75rem;animation:pt 1.5s ease-in-out infinite .3s}
+    .ld-bar-w{width:min(280px,80vw);height:2px;background:var(--dark3);border-radius:2px;margin-top:2.5rem;overflow:hidden}
+    .ld-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--bmw-blue-dark),var(--electric));border-radius:2px;animation:lb 2.2s ease forwards;box-shadow:0 0 10px var(--bmw-blue)}
+    @keyframes lb{to{width:100%}}
+    @keyframes pt{0%,100%{opacity:1}50%{opacity:.45}}
+
+    /* NAV */
+    #nav{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:1.25rem 5vw;z-index:9000;transition:var(--transition)}
+    #nav.scrolled{background:rgba(0,0,0,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);padding:.9rem 5vw;box-shadow:0 4px 30px rgba(0,0,0,.5)}
+    .nav-logo{font-family:var(--font-h);font-size:1.5rem;font-weight:900;letter-spacing:.06em;background:linear-gradient(135deg,var(--bmw-blue),var(--electric));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .nav-links{display:flex;gap:2.25rem;align-items:center}
+    .nav-links a{font-size:.85rem;font-weight:500;color:var(--text-secondary);letter-spacing:.08em;text-transform:uppercase;position:relative;transition:color .3s}
+    .nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(--bmw-blue),var(--electric));border-radius:1px;transition:width .35s ease}
+    .nav-links a:hover{color:var(--text-primary)}
+    .nav-links a:hover::after{width:100%}
+    .ham{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;z-index:9001}
+    .ham span{display:block;width:26px;height:2px;background:var(--text-primary);border-radius:2px;transition:var(--transition)}
+    .ham.on span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+    .ham.on span:nth-child(2){opacity:0;transform:scaleX(0)}
+    .ham.on span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+    .m-nav{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);backdrop-filter:blur(20px);z-index:8999;flex-direction:column;align-items:center;justify-content:center;gap:2.5rem;opacity:0;pointer-events:none;transition:opacity .4s}
+    .m-nav.open{opacity:1;pointer-events:all}
+    .m-nav a{font-family:var(--font-h);font-size:clamp(1.4rem,5vw,2rem);font-weight:700;color:var(--text-secondary);letter-spacing:.1em;text-transform:uppercase;transition:color .3s,text-shadow .3s}
+    .m-nav a:hover{color:var(--electric);text-shadow:0 0 20px var(--bmw-blue)}
+
+    /* HERO */
+    #hero{position:relative;width:100%;height:100vh;min-height:600px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .h-vid-w{position:absolute;inset:0;z-index:0}
+    #hero-video{width:100%;height:100%;object-fit:cover;display:block}
+    .h-overlay{position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,0,0,.78) 0%,rgba(0,40,80,.32) 50%,rgba(0,0,0,.82) 100%);z-index:1}
+    .h-spot{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle 400px at 50% 50%,rgba(30,136,229,.08) 0%,transparent 70%)}
+    .h-content{position:relative;z-index:2;text-align:center;padding:0 5vw;max-width:900px}
+    .h-badge{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--electric);border:1px solid rgba(30,136,229,.4);padding:.45rem 1.25rem;border-radius:50px;margin-bottom:1.5rem;background:rgba(30,136,229,.08);backdrop-filter:blur(10px);opacity:0}
+    .h-title{font-family:var(--font-h);font-size:clamp(3rem,10vw,8rem);font-weight:900;line-height:.95;letter-spacing:-.02em;background:linear-gradient(135deg,#fff 0%,var(--bmw-blue-light) 40%,var(--electric) 70%,#fff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem;opacity:0}
+    .h-sub{font-family:var(--font-h);font-size:clamp(.8rem,2.5vw,1.2rem);font-weight:400;letter-spacing:.5em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:2.5rem;opacity:0}
+    .h-cta{display:flex;gap:1.25rem;justify-content:center;flex-wrap:wrap;opacity:0}
+    .btn{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--font-b);font-size:.9rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:.9rem 2.25rem;border-radius:6px;cursor:pointer;transition:var(--transition);border:none;outline:none;position:relative;overflow:hidden}
+    .btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.08),transparent);transform:translateX(-100%);transition:transform .5s}
+    .btn:hover::before{transform:translateX(100%)}
+    .btn-p{background:linear-gradient(135deg,var(--bmw-blue-dark),var(--bmw-blue));color:#fff;box-shadow:0 4px 20px rgba(30,136,229,.4)}
+    .btn-p:hover{transform:translateY(-3px) scale(1.02);box-shadow:var(--glow-strong)}
+    .btn-o{background:transparent;color:var(--text-primary);border:1px solid rgba(255,255,255,.25)}
+    .btn-o:hover{transform:translateY(-3px) scale(1.02);border-color:var(--bmw-blue);box-shadow:0 0 25px rgba(30,136,229,.3);color:var(--electric)}
+    .scroll-ind{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;z-index:2;opacity:0;animation:fiu 1s ease 2.4s forwards}
+    .scroll-ind span{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text-muted)}
+    .sc-mouse{width:24px;height:38px;border:2px solid rgba(255,255,255,.3);border-radius:12px;display:flex;justify-content:center;padding-top:6px}
+    .sc-wheel{width:4px;height:8px;background:var(--electric);border-radius:2px;animation:sw 1.5s ease-in-out infinite;box-shadow:0 0 6px var(--bmw-blue)}
+    @keyframes sw{0%{transform:translateY(0);opacity:1}100%{transform:translateY(14px);opacity:0}}
+    @keyframes fiu{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+    /* SECTION UTILS */
+    section{position:relative}
+    .spad{padding:7rem 5vw}
+    .s-head{text-align:center;margin-bottom:4rem}
+    .s-eye{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--bmw-blue);margin-bottom:1rem}
+    .s-title{font-family:var(--font-h);font-size:clamp(2rem,5vw,3.5rem);font-weight:700;line-height:1.15;background:linear-gradient(135deg,#fff 30%,var(--bmw-blue-light) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.25rem}
+    .s-desc{font-size:clamp(.9rem,1.5vw,1.05rem);color:var(--text-secondary);max-width:580px;margin:0 auto;line-height:1.8}
+    .wave{width:100%;overflow:hidden;line-height:0}
+    .wave svg{display:block;width:100%;height:60px}
+
+    /* ABOUT */
+    #about{background:var(--dark1)}
+    .a-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+    .a-img{position:relative;border-radius:12px;overflow:hidden}
+    .a-img img{width:100%;height:420px;object-fit:cover;border-radius:12px;transition:transform .6s}
+    .a-img:hover img{transform:scale(1.05)}
+    .a-img::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(30,136,229,.18),transparent);z-index:1;border-radius:12px;pointer-events:none}
+    .a-img::after{content:'';position:absolute;inset:0;border:1px solid rgba(30,136,229,.2);border-radius:12px;pointer-events:none;z-index:2}
+    .a-text h2{font-family:var(--font-h);font-size:clamp(1.6rem,3.5vw,2.5rem);font-weight:700;margin-bottom:1.25rem;line-height:1.2;background:linear-gradient(135deg,#fff 40%,var(--bmw-blue-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;position:relative}
+    .a-text h2::after{content:'';position:absolute;bottom:-.3rem;left:0;width:60px;height:3px;background:linear-gradient(90deg,var(--bmw-blue-dark),var(--electric));border-radius:2px}
+    .a-text p{color:var(--text-secondary);font-size:1rem;line-height:1.85;margin-bottom:1.25rem}
+    .a-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem}
+    .a-stat{text-align:center;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;padding:1.25rem .75rem;backdrop-filter:blur(10px)}
+    .a-stat strong{display:block;font-family:var(--font-h);font-size:1.6rem;font-weight:700;color:var(--electric)}
+    .a-stat span{font-size:.75rem;color:var(--text-muted);letter-spacing:.08em;text-transform:uppercase}
+
+    /* 360 EXPERIENCE */
+    #exp{background:var(--black);min-height:100vh}
+    .exp-sticky{position:relative;height:400vh}
+    .exp-pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+    .exp-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 60%,rgba(30,136,229,.12) 0%,transparent 70%);pointer-events:none}
+    .exp-head{text-align:center;margin-bottom:2.5rem;z-index:1}
+    .car-wrap{position:relative;width:min(500px,90vw);height:min(290px,52vw);z-index:1}
+    .car-wrap .car-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+    .car-wrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 60px rgba(30,136,229,.5));will-change:transform}
+    .car-ground{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);width:85%;height:30px;background:radial-gradient(ellipse at center,rgba(30,136,229,.35) 0%,transparent 70%);filter:blur(6px);pointer-events:none}
+    .rot-prog{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;z-index:1}
+    .rot-deg{font-family:var(--font-h);font-size:1.8rem;font-weight:700;color:var(--electric);text-shadow:0 0 20px var(--bmw-blue);min-width:80px;text-align:center}
+    .rot-lbl{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text-muted)}
+    .rot-track{width:min(280px,70vw);height:3px;background:var(--dark3);border-radius:2px;overflow:hidden}
+    .rot-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--bmw-blue-dark),var(--electric));border-radius:2px;box-shadow:0 0 8px var(--bmw-blue)}
+
+    /* FEATURES */
+    #feat{background:var(--dark2)}
+    .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+    .f-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:16px;padding:2.25rem 1.75rem;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:var(--transition);position:relative;overflow:hidden;opacity:0}
+    .f-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--bmw-blue),transparent);opacity:0;transition:opacity .4s}
+    .f-card:hover{transform:translateY(-8px);border-color:rgba(30,136,229,.35);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(30,136,229,.15);background:rgba(30,136,229,.06)}
+    .f-card:hover::before{opacity:1}
+    .f-icon{width:56px;height:56px;background:linear-gradient(135deg,rgba(30,136,229,.2),rgba(0,102,177,.1));border:1px solid rgba(30,136,229,.3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--bmw-blue);margin-bottom:1.5rem;transition:var(--transition)}
+    .f-card:hover .f-icon{background:linear-gradient(135deg,var(--bmw-blue-dark),var(--bmw-blue));color:#fff;box-shadow:var(--glow)}
+    .f-val{font-family:var(--font-h);font-size:clamp(1.8rem,3.5vw,2.4rem);font-weight:700;color:var(--electric);line-height:1;margin-bottom:.5rem}
+    .f-lbl{font-size:1rem;font-weight:600;color:var(--text-primary);margin-bottom:.6rem}
+    .f-desc{font-size:.875rem;color:var(--text-muted);line-height:1.7}
+
+    /* GALLERY */
+    #gal{background:var(--dark1)}
+    .gal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .gal-item{position:relative;overflow:hidden;border-radius:10px;cursor:pointer;opacity:0}
+    .gal-item:nth-child(1){grid-row:span 2}
+    .gal-item:nth-child(4){grid-column:span 2}
+    .gal-item img{width:100%;height:100%;min-height:200px;object-fit:cover;transition:transform .6s cubic-bezier(.25,.46,.45,.94)}
+    .gal-item:hover img{transform:scale(1.08)}
+    .gal-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.7) 0%,transparent 60%);opacity:0;transition:opacity .4s;display:flex;align-items:flex-end;padding:1.5rem}
+    .gal-item:hover .gal-ov{opacity:1}
+    .gal-ov-ic{width:44px;height:44px;background:rgba(30,136,229,.85);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;margin-left:auto;backdrop-filter:blur(10px)}
+    #lb{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:99000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;padding:2rem}
+    #lb.open{opacity:1;pointer-events:all}
+    #lb img{max-width:90vw;max-height:85vh;object-fit:contain;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+    #lb-close{position:absolute;top:1.5rem;right:2rem;font-size:2rem;color:var(--text-secondary);cursor:pointer;transition:color .3s}
+    #lb-close:hover{color:var(--electric)}
+
+    /* SPECS */
+    #spec{background:var(--dark2)}
+    .sp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem}
+    .sp-card{background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:12px;padding:1.75rem;backdrop-filter:blur(10px);transition:var(--transition);opacity:0}
+    .sp-card:hover{border-color:rgba(30,136,229,.3);transform:translateY(-4px);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+    .sp-name{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.75rem}
+    .sp-val{font-family:var(--font-h);font-size:clamp(1.4rem,2.5vw,1.9rem);font-weight:700;color:var(--electric);line-height:1;margin-bottom:.35rem}
+    .sp-unit{font-size:.8rem;color:var(--text-muted)}
+    .sp-bar-w{margin-top:1rem;height:3px;background:var(--dark4);border-radius:2px;overflow:hidden}
+    .sp-bar{height:100%;background:linear-gradient(90deg,var(--bmw-blue-dark),var(--electric));border-radius:2px;width:0%;transition:width 1.5s cubic-bezier(.25,.46,.45,.94);box-shadow:0 0 8px var(--bmw-blue)}
+
+    /* FOOTER */
+    #footer{background:var(--dark1);border-top:1px solid var(--glass-border);padding:4rem 5vw 2.5rem}
+    .ft-top{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:3rem;margin-bottom:3rem}
+    .ft-brand .nav-logo{display:block;font-size:1.75rem;margin-bottom:1rem}
+    .ft-brand p{font-size:.9rem;color:var(--text-muted);line-height:1.8;max-width:280px}
+    .ft-soc{display:flex;gap:.75rem;margin-top:1.5rem}
+    .ft-soc a{width:42px;height:42px;background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;color:var(--text-secondary);transition:var(--transition)}
+    .ft-soc a:hover{background:var(--bmw-blue-dark);border-color:var(--bmw-blue);color:#fff;box-shadow:0 0 15px rgba(30,136,229,.4);transform:translateY(-3px)}
+    .ft-col h4{font-family:var(--font-h);font-size:.85rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text-primary);margin-bottom:1.25rem}
+    .ft-col ul li{margin-bottom:.7rem}
+    .ft-col ul li a{font-size:.875rem;color:var(--text-muted);transition:color .3s}
+    .ft-col ul li a:hover{color:var(--bmw-blue-light)}
+    .ft-bot{border-top:1px solid var(--glass-border);padding-top:1.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+    .ft-bot p{font-size:.8rem;color:var(--text-muted)}
+    .ft-note{font-size:.75rem;color:rgba(255,255,255,.2)}
+
+    /* BACK TO TOP */
+    #btt{position:fixed;bottom:2rem;right:2rem;width:48px;height:48px;background:linear-gradient(135deg,var(--bmw-blue-dark),var(--bmw-blue));border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;cursor:pointer;z-index:8000;opacity:0;pointer-events:none;transform:translateY(20px);transition:opacity .4s,transform .4s,box-shadow .3s;box-shadow:var(--glow);border:none}
+    #btt.vis{opacity:1;pointer-events:all;transform:translateY(0)}
+    #btt:hover{box-shadow:var(--glow-strong);transform:translateY(-4px)}
+
+    /* PARTICLES */
+    #pcv{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){
+      .a-grid{grid-template-columns:1fr;gap:2.5rem}
+      .a-img img{height:320px}
+      .ft-top{grid-template-columns:1fr 1fr}
+      .gal-grid{grid-template-columns:repeat(2,1fr)}
+      .gal-item:nth-child(1){grid-row:span 1}
+      .gal-item:nth-child(4){grid-column:span 1}
+    }
+    @media(max-width:768px){
+      .spad{padding:5rem 5vw}
+      .nav-links{display:none}
+      .ham{display:flex}
+      .m-nav{display:flex}
+      .feat-grid{grid-template-columns:1fr 1fr}
+      .a-stats{grid-template-columns:repeat(3,1fr)}
+      .ft-top{grid-template-columns:1fr 1fr}
+      .h-cta{flex-direction:column;align-items:center}
+    }
+    @media(max-width:520px){
+      .feat-grid{grid-template-columns:1fr}
+      .gal-grid{grid-template-columns:1fr}
+      .a-stats{grid-template-columns:1fr 1fr}
+      .ft-top{grid-template-columns:1fr}
+      .sp-grid{grid-template-columns:1fr 1fr}
+      .ft-bot{flex-direction:column;text-align:center}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div id="sp"></div>
+
+<!-- CURSOR -->
+<div id="cur-dot"></div>
+<div id="cur-ring"></div>
+
+<!-- PARTICLES -->
+<canvas id="pcv"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">BMW M5</div>
+  <div class="ld-tag">The Ultimate Driving Machine</div>
+  <div class="ld-bar-w"><div class="ld-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav" aria-label="Main navigation">
+  <a href="#hero" class="nav-logo" aria-label="BMW M5 Home">BMW M5</a>
+  <ul class="nav-links" role="list">
+    <li><a href="#about">About</a></li>
+    <li><a href="#exp">360&deg;</a></li>
+    <li><a href="#feat">Features</a></li>
+    <li><a href="#gal">Gallery</a></li>
+    <li><a href="#spec">Specs</a></li>
+  </ul>
+  <div class="ham" id="ham" aria-label="Toggle menu" role="button" tabindex="0">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="m-nav" id="mnav" role="navigation" aria-label="Mobile navigation">
+  <a href="#about" class="mnl">About</a>
+  <a href="#exp" class="mnl">360&deg; Experience</a>
+  <a href="#feat" class="mnl">Features</a>
+  <a href="#gal" class="mnl">Gallery</a>
+  <a href="#spec" class="mnl">Specifications</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" aria-label="Hero">
+  <div class="h-vid-w">
+    <video id="hero-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+      <source src="https://cdn.pixabay.com/video/2024/04/11/207797_large.mp4" type="video/mp4" />
+      <source src="https://videos.pexels.com/video-files/3945226/3945226-hd_1920_1080_25fps.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="h-overlay"></div>
+  <div class="h-spot" id="hspot"></div>
+  <div class="h-content">
+    <div class="h-badge">2024 Model Year</div>
+    <h1 class="h-title">BMW M5</h1>
+    <p class="h-sub">The Ultimate Driving Machine</p>
+    <div class="h-cta">
+      <a href="#about" class="btn btn-p"><i class="fas fa-play" aria-hidden="true"></i> Explore Now</a>
+      <a href="#spec" class="btn btn-o"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> View Specs</a>
+    </div>
+  </div>
+  <div class="scroll-ind" aria-hidden="true">
+    <div class="sc-mouse"><div class="sc-wheel"></div></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- WAVE -->
+<div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,30 C240,60 480,0 720,30 C960,60 1200,0 1440,30 L1440,60 L0,60 Z" fill="#0a0a0a"/></svg></div>
+
+<!-- ABOUT -->
+<section id="about" class="spad" aria-label="About BMW M5">
+  <div class="s-head">
+    <span class="s-eye">Performance Redefined</span>
+    <h2 class="s-title">About the BMW M5</h2>
+    <p class="s-desc">The BMW M5 redefines what a performance sedan can achieve&mdash;merging blistering power with everyday refinement.</p>
+  </div>
+  <div class="a-grid">
+    <div class="a-img reveal">
+      <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80&auto=format&fit=crop" alt="BMW M5 front view" loading="lazy" />
+    </div>
+    <div class="a-text reveal">
+      <h2>Engineering Excellence</h2>
+      <p>Born on the racetrack and refined for the road, the BMW M5 embodies the pinnacle of M GmbH&rsquo;s engineering philosophy. Every component is meticulously crafted to deliver a driving experience that is both viscerally thrilling and supremely composed.</p>
+      <p>The 4.4-litre V8 TwinPower Turbo engine produces 617&nbsp;hp and 750&nbsp;Nm of torque, launching the M5 from 0&ndash;100&nbsp;km/h in just 3.3 seconds. M xDrive all-wheel drive deploys every newton-metre with surgical precision.</p>
+      <p>A carbon fibre roof lowers the centre of gravity while the M-tuned adaptive suspension reads the road 500 times per second, keeping the M5 planted at every speed.</p>
+      <div class="a-stats">
+        <div class="a-stat"><strong class="cnt" data-t="617">0</strong><span>Horsepower</span></div>
+        <div class="a-stat"><strong class="cnt" data-t="750">0</strong><span>Nm Torque</span></div>
+        <div class="a-stat"><strong class="cnt" data-t="305">0</strong><span>km/h Top Speed</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<div class="wave" aria-hidden="true" style="background:#0a0a0a;"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,30 C360,0 720,60 1080,30 C1260,15 1380,45 1440,30 L1440,60 L0,60 Z" fill="#000"/></svg></div>
+
+<!-- 360 EXPERIENCE -->
+<section id="exp" aria-label="360 degree experience">
+  <div class="exp-sticky">
+    <div class="exp-pin">
+      <div class="exp-glow"></div>
+      <div class="exp-head reveal">
+        <span class="s-eye" style="display:block;">Interactive</span>
+        <h2 class="s-title" style="margin-bottom:.5rem;">360&deg; Experience</h2>
+        <p style="color:var(--text-muted);font-size:.85rem;letter-spacing:.1em;">Scroll to rotate</p>
+      </div>
+      <div class="car-wrap">
+        <div class="car-frame">
+          <img id="car-img" src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=800&q=80&auto=format&fit=crop" alt="BMW M5 360 view" />
+        </div>
+        <div class="car-ground" aria-hidden="true"></div>
+      </div>
+      <div class="rot-prog" aria-hidden="true">
+        <div class="rot-deg" id="rdeg">0&deg;</div>
+        <div class="rot-lbl">Rotation</div>
+        <div class="rot-track"><div class="rot-fill" id="rfill"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,20 C480,60 960,0 1440,40 L1440,60 L0,60 Z" fill="#111111"/></svg></div>
+
+<!-- FEATURES -->
+<section id="feat" class="spad" aria-label="Features">
+  <div class="s-head">
+    <span class="s-eye">Performance Stats</span>
+    <h2 class="s-title">Built to Dominate</h2>
+    <p class="s-desc">Six pillars of performance that define the BMW M5 legacy&mdash;each figure a testament to decades of motorsport engineering.</p>
+  </div>
+  <div class="feat-grid">
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-gauge-high" aria-hidden="true"></i></div>
+      <div class="f-val cnt" data-t="305">0</div>
+      <div class="f-lbl">Top Speed (km/h)</div>
+      <div class="f-desc">Limited to 305&nbsp;km/h with the M Driver&rsquo;s Package&mdash;a true performance benchmark.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+      <div class="f-val cnt" data-t="617">0</div>
+      <div class="f-lbl">Horsepower</div>
+      <div class="f-desc">617&nbsp;hp from the 4.4-litre V8 TwinPower Turbo, ready at your right foot.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-stopwatch" aria-hidden="true"></i></div>
+      <div class="f-val">3.3s</div>
+      <div class="f-lbl">0&ndash;100 km/h</div>
+      <div class="f-desc">M xDrive all-wheel drive launches the M5 to 100&nbsp;km/h in a mere 3.3&nbsp;seconds.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-cog" aria-hidden="true"></i></div>
+      <div class="f-val">V8</div>
+      <div class="f-lbl">Twin-Turbo Engine</div>
+      <div class="f-desc">4.4-litre V8 TwinPower Turbo with M-specific crankshaft, conrods and lightweight pistons.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-arrows-spin" aria-hidden="true"></i></div>
+      <div class="f-val cnt" data-t="750">0</div>
+      <div class="f-lbl">Nm Torque</div>
+      <div class="f-desc">750&nbsp;Nm of torque surging from just 1,800&nbsp;rpm&mdash;relentless, linear, addictive.</div>
+    </div>
+    <div class="f-card">
+      <div class="f-icon"><i class="fas fa-desktop" aria-hidden="true"></i></div>
+      <div class="f-val">iDrive</div>
+      <div class="f-lbl">Interior Technology</div>
+      <div class="f-desc">BMW iDrive&nbsp;8 with dual 12.3&Prime; displays, M-specific HUD, and 8-color ambient lighting.</div>
+    </div>
+  </div>
+</section>
+
+<!-- WAVE -->
+<div class="wave" aria-hidden="true" style="background:#111111;"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,40 C300,10 600,60 900,30 C1100,10 1300,50 1440,20 L1440,60 L0,60 Z" fill="#0a0a0a"/></svg></div>
+
+<!-- GALLERY -->
+<section id="gal" class="spad" aria-label="Gallery">
+  <div class="s-head">
+    <span class="s-eye">Visual Showcase</span>
+    <h2 class="s-title">Gallery</h2>
+    <p class="s-desc">Every angle tells a story of power, precision, and artistry.</p>
+  </div>
+  <div class="gal-grid">
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1555215695-3004980ad54e?w=600&q=80&auto=format&fit=crop" alt="BMW M5 front" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?w=600&q=80&auto=format&fit=crop" alt="BMW M5 side" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?w=600&q=80&auto=format&fit=crop" alt="BMW interior" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=600&q=80&auto=format&fit=crop" alt="BMW M5 driving" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1617531653332-bd46c16f4d68?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1617531653332-bd46c16f4d68?w=600&q=80&auto=format&fit=crop" alt="BMW M5 rear" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+    <div class="gal-item" data-src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=90&auto=format&fit=crop">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&auto=format&fit=crop" alt="BMW wheels" loading="lazy" />
+      <div class="gal-ov"><div class="gal-ov-ic"><i class="fas fa-expand" aria-hidden="true"></i></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lb" role="dialog" aria-modal="true" aria-label="Image lightbox">
+  <span id="lb-close" aria-label="Close">&times;</span>
+  <img id="lb-img" src="" alt="Enlarged gallery image" />
+</div>
+
+<!-- WAVE -->
+<div class="wave" aria-hidden="true" style="background:#0a0a0a;"><svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M0,10 C400,60 800,0 1200,40 C1350,55 1420,20 1440,10 L1440,60 L0,60 Z" fill="#111111"/></svg></div>
+
+<!-- SPECIFICATIONS -->
+<section id="spec" class="spad" aria-label="Specifications">
+  <div class="s-head">
+    <span class="s-eye">Technical Data</span>
+    <h2 class="s-title">Full Specifications</h2>
+    <p class="s-desc">Numbers that inspire awe. Precision that inspires confidence.</p>
+  </div>
+  <div class="sp-grid">
+    <div class="sp-card">
+      <div class="sp-name">Engine</div>
+      <div class="sp-val">4.4L V8</div>
+      <div class="sp-unit">TwinPower Turbo</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="95"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Max Power</div>
+      <div class="sp-val cnt" data-t="617">0</div>
+      <div class="sp-unit">hp @ 6,000 rpm</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="90"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Max Torque</div>
+      <div class="sp-val cnt" data-t="750">0</div>
+      <div class="sp-unit">Nm @ 1,800&ndash;5,640 rpm</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="88"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">0&ndash;100 km/h</div>
+      <div class="sp-val">3.3</div>
+      <div class="sp-unit">seconds</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="97"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Top Speed</div>
+      <div class="sp-val cnt" data-t="305">0</div>
+      <div class="sp-unit">km/h (M Driver&rsquo;s Package)</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="82"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Transmission</div>
+      <div class="sp-val">8-Speed</div>
+      <div class="sp-unit">M Steptronic with Drivelogic</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="92"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Drive System</div>
+      <div class="sp-val">M xDrive</div>
+      <div class="sp-unit">AWD, switchable RWD</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="100"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Kerb Weight</div>
+      <div class="sp-val cnt" data-t="1975">0</div>
+      <div class="sp-unit">kg</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="60"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Wheelbase</div>
+      <div class="sp-val">2,975</div>
+      <div class="sp-unit">mm</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="70"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Fuel Tank</div>
+      <div class="sp-val cnt" data-t="68">0</div>
+      <div class="sp-unit">litres</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="55"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Brakes (Front)</div>
+      <div class="sp-val">395</div>
+      <div class="sp-unit">mm M Carbon Compound</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="94"></div></div>
+    </div>
+    <div class="sp-card">
+      <div class="sp-name">Cylinders</div>
+      <div class="sp-val cnt" data-t="8">0</div>
+      <div class="sp-unit">cylinders, 32 valves</div>
+      <div class="sp-bar-w"><div class="sp-bar" data-w="100"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer" aria-label="Footer">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <span class="nav-logo">BMW M5</span>
+      <p>The Ultimate Driving Machine. Precision-engineered performance meets everyday luxury in BMW&rsquo;s iconic M5 sedan.</p>
+      <div class="ft-soc">
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+        <a href="#" aria-label="X (Twitter)"><i class="fab fa-x-twitter" aria-hidden="true"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
+      </div>
+    </div>
+    <div class="ft-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#about">About M5</a></li>
+        <li><a href="#exp">360&deg; Experience</a></li>
+        <li><a href="#feat">Features</a></li>
+        <li><a href="#gal">Gallery</a></li>
+        <li><a href="#spec">Specifications</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h4>Performance</h4>
+      <ul>
+        <li><a href="#spec">Engine</a></li>
+        <li><a href="#spec">Drivetrain</a></li>
+        <li><a href="#spec">Braking</a></li>
+        <li><a href="#spec">Suspension</a></li>
+        <li><a href="#feat">Torque</a></li>
+      </ul>
+    </div>
+    <div class="ft-col">
+      <h4>BMW Group</h4>
+      <ul>
+        <li><a href="https://www.bmw.com" target="_blank" rel="noopener noreferrer">BMW Official</a></li>
+        <li><a href="https://www.bmw-m.com" target="_blank" rel="noopener noreferrer">BMW M GmbH</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Legal Notice</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <p>&copy; 2024 BMW M5 Fan Page. All rights reserved.</p>
+    <p class="ft-note">Unofficial fan page. BMW&reg; is a registered trademark of Bayerische Motoren Werke AG.</p>
+  </div>
+</footer>
+
+<!-- BACK TO TOP -->
+<button id="btt" aria-label="Back to top"><i class="fas fa-chevron-up" aria-hidden="true"></i></button>
+
+<script>
+  /* ============================================================
+     GSAP SETUP
+  ============================================================ */
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* ============================================================
+     LOADER
+  ============================================================ */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('loader').classList.add('gone');
+      initAnims();
+    }, 2300);
+  });
+
+  /* ============================================================
+     CUSTOM CURSOR
+  ============================================================ */
+  (function () {
+    const dot  = document.getElementById('cur-dot');
+    const ring = document.getElementById('cur-ring');
+    let mx = innerWidth / 2, my = innerHeight / 2;
+    let rx = mx, ry = my;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    });
+
+    (function tick() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(tick);
+    })();
+
+    document.querySelectorAll('a,button,.f-card,.gal-item,.sp-card').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('ch'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('ch'));
+    });
+  })();
+
+  /* ============================================================
+     SCROLL PROGRESS
+  ============================================================ */
+  const spEl = document.getElementById('sp');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    spEl.style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100) + '%';
+  }, { passive: true });
+
+  /* ============================================================
+     NAVBAR
+  ============================================================ */
+  (function () {
+    const nav = document.getElementById('nav');
+    const upd = () => nav.classList.toggle('scrolled', scrollY > 60);
+    window.addEventListener('scroll', upd, { passive: true });
+    upd();
+  })();
+
+  /* ============================================================
+     HAMBURGER
+  ============================================================ */
+  (function () {
+    const ham = document.getElementById('ham');
+    const mn  = document.getElementById('mnav');
+    function tog() {
+      const on = ham.classList.toggle('on');
+      mn.classList.toggle('open', on);
+      document.body.style.overflow = on ? 'hidden' : '';
+    }
+    ham.addEventListener('click', tog);
+    ham.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') tog(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && mn.classList.contains('open')) { ham.classList.remove('on'); mn.classList.remove('open'); document.body.style.overflow = ''; ham.focus(); } });
+    document.querySelectorAll('.mnl').forEach(a => a.addEventListener('click', () => {
+      ham.classList.remove('on'); mn.classList.remove('open'); document.body.style.overflow = '';
+    }));
+  })();
+
+  /* ============================================================
+     BACK TO TOP
+  ============================================================ */
+  (function () {
+    const b = document.getElementById('btt');
+    window.addEventListener('scroll', () => b.classList.toggle('vis', scrollY > 500), { passive: true });
+    b.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  })();
+
+  /* ============================================================
+     HERO SPOTLIGHT
+  ============================================================ */
+  (function () {
+    const hero = document.getElementById('hero');
+    const sp   = document.getElementById('hspot');
+    hero.addEventListener('mousemove', e => {
+      const r = hero.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
+      const y = ((e.clientY - r.top)  / r.height * 100).toFixed(1);
+      sp.style.background = `radial-gradient(circle 500px at ${x}% ${y}%,rgba(30,136,229,.13) 0%,transparent 70%)`;
+    });
+  })();
+
+  /* ============================================================
+     PARTICLES
+  ============================================================ */
+  (function () {
+    const c   = document.getElementById('pcv');
+    const ctx = c.getContext('2d');
+    let W, H, pts = [];
+
+    function resize() { W = c.width = innerWidth; H = c.height = innerHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function Pt() { this.reset(); }
+    Pt.prototype = {
+      reset() {
+        this.x = Math.random() * W; this.y = Math.random() * H;
+        this.r = Math.random() * 1.5 + 0.3;
+        this.vx = (Math.random() - .5) * .28; this.vy = (Math.random() - .5) * .28;
+        this.a = Math.random() * .55 + .1;
+      },
+      upd() {
+        this.x += this.vx; this.y += this.vy;
+        if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+      },
+      draw() {
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(30,136,229,${this.a})`; ctx.fill();
+      }
+    };
+
+    const N = Math.min(100, Math.floor(W * H / 14000)); // ~1 particle per 14 000 px² for smooth density
+    for (let i = 0; i < N; i++) pts.push(new Pt());
+
+    function frame() {
+      ctx.clearRect(0, 0, W, H);
+      pts.forEach(p => { p.upd(); p.draw(); });
+      for (let i = 0; i < pts.length; i++)
+        for (let j = i + 1; j < pts.length; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const d = Math.hypot(dx, dy);
+          if (d < 100) {
+            ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y);
+            ctx.strokeStyle = `rgba(30,136,229,${.14 * (1 - d / 100)})`; ctx.lineWidth = .5; ctx.stroke();
+          }
+        }
+      requestAnimationFrame(frame);
+    }
+    frame();
+  })();
+
+  /* ============================================================
+     GSAP ANIMATIONS
+  ============================================================ */
+  function initAnims() {
+
+    /* Hero entrance */
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .to('.h-badge',  { opacity: 1, y: 0, duration: .9, delay: .1 })
+      .to('.h-title',  { opacity: 1, y: 0, duration: 1.1 }, '-=.4')
+      .to('.h-sub',    { opacity: 1, y: 0, duration: .9  }, '-=.6')
+      .to('.h-cta',    { opacity: 1, y: 0, duration: .9  }, '-=.5');
+
+    /* Generic scroll reveal helper */
+    function rev(sel, extra = {}) {
+      gsap.utils.toArray(sel).forEach((el, i) => {
+        gsap.fromTo(el, { opacity: 0, y: 50 }, {
+          opacity: 1, y: 0, duration: .85, delay: i * .1, ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' },
+          ...extra
+        });
+      });
+    }
+
+    rev('.s-head');
+    rev('.a-img');
+    rev('.a-text');
+    rev('.a-stat', { stagger: .12 });
+
+    /* Feature cards with back-out */
+    gsap.utils.toArray('.f-card').forEach((card, i) => {
+      gsap.fromTo(card, { opacity: 0, y: 60, scale: .95 }, {
+        opacity: 1, y: 0, scale: 1, duration: .7, delay: i * .09, ease: 'back.out(1.4)',
+        scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none none' }
+      });
+    });
+
+    /* Gallery */
+    gsap.utils.toArray('.gal-item').forEach((item, i) => {
+      gsap.fromTo(item, { opacity: 0, scale: .9 }, {
+        opacity: 1, scale: 1, duration: .65, delay: i * .08, ease: 'power2.out',
+        scrollTrigger: { trigger: item, start: 'top 90%', toggleActions: 'play none none none' }
+      });
+    });
+
+    /* Spec cards */
+    gsap.utils.toArray('.sp-card').forEach((card, i) => {
+      gsap.fromTo(card, { opacity: 0, x: i % 2 === 0 ? -30 : 30 }, {
+        opacity: 1, x: 0, duration: .7, delay: i * .06, ease: 'power2.out',
+        scrollTrigger: { trigger: card, start: 'top 90%', toggleActions: 'play none none none' }
+      });
+    });
+
+    /* Section eyebrow slide-in */
+    gsap.utils.toArray('.s-eye').forEach(el => {
+      gsap.fromTo(el, { opacity: 0, x: -30 }, {
+        opacity: 1, x: 0, duration: .7, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' }
+      });
+    });
+
+    /* Spec bar animation */
+    document.querySelectorAll('.sp-bar').forEach(bar => {
+      ScrollTrigger.create({
+        trigger: bar, start: 'top 90%',
+        onEnter: () => { bar.style.width = (bar.dataset.w || 70) + '%'; }
+      });
+    });
+
+    /* 360 Rotation */
+    const carImg = document.getElementById('car-img');
+    const rdeg   = document.getElementById('rdeg');
+    const rfill  = document.getElementById('rfill');
+
+    ScrollTrigger.create({
+      trigger: '.exp-sticky', start: 'top top', end: 'bottom bottom', scrub: 1,
+      onUpdate: self => {
+        const p = self.progress;
+        const r = p * 360;
+        gsap.set(carImg, { rotationY: r });
+        rdeg.textContent  = Math.round(r) + '\u00b0';
+        rfill.style.width = (p * 100).toFixed(0) + '%';
+      }
+    });
+
+    /* Number counters */
+    const cntObs = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        cntObs.unobserve(en.target);
+        const el = en.target, tgt = +el.dataset.t;
+        const dur = 1800, step = 16, steps = dur / step;
+        let cur = 0, inc = tgt / steps;
+        const id = setInterval(() => {
+          cur += inc;
+          if (cur >= tgt) { el.textContent = tgt.toLocaleString(); clearInterval(id); }
+          else el.textContent = Math.floor(cur).toLocaleString();
+        }, step);
+      });
+    }, { threshold: .4 });
+
+    document.querySelectorAll('.cnt[data-t]').forEach(el => cntObs.observe(el));
+
+    /* Lightbox */
+    const lb    = document.getElementById('lb');
+    const lbImg = document.getElementById('lb-img');
+    const lbCl  = document.getElementById('lb-close');
+
+    document.querySelectorAll('.gal-item').forEach(item => {
+      item.addEventListener('click', () => {
+        lbImg.src = item.dataset.src || item.querySelector('img').src;
+        lb.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      });
+    });
+
+    function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    lbCl.addEventListener('click', closeLb);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLb(); });
+  }
+
+  /* ============================================================
+     SMOOTH SCROLL
+  ============================================================ */
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const t = document.querySelector(a.getAttribute('href'));
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
